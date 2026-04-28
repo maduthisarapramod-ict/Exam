@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Tech Booster | Pramod Maduthisara</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Noto+Sans+Sinhala:wght@400;600;700&display=swap');
+
+        :root {
+            --bg: #09090b;
+            --surface: #18181b;
+            --primary: #3b82f6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --text-main: #f8fafc;
+            --text-muted: #a1a1aa;
+        }
+
+        * { box-sizing: border-box; font-family: 'Poppins', 'Noto Sans Sinhala', sans-serif; transition: all 0.3s ease-in-out; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background-image: radial-gradient(circle at top right, rgba(59, 130, 246, 0.1), transparent 40%),
+                              radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.05), transparent 40%);
+        }
+
+        header {
+            text-align: center;
+            padding: 60px 20px 40px;
+            background: transparent;
+        }
+
+        header h1 { margin: 0; font-size: 2.8rem; color: #fff; text-shadow: 0 0 20px rgba(59, 130, 246, 0.4); }
+        header p { color: var(--text-muted); font-size: 1.1rem; margin-top: 10px; max-width: 600px; margin-left: auto; margin-right: auto;}
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto 40px;
+            padding: 0 20px;
+            flex: 1;
+        }
+
+        /* Step Containers */
+        .step-container {
+            background: rgba(24, 24, 27, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 35px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            margin-bottom: 25px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .step-title {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .step-title .badge {
+            background: var(--primary);
+            width: 35px; height: 35px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 10px; font-size: 1.1rem; font-weight: bold;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+        }
+
+        /* Image Cards Grid */
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+        
+        .img-card {
+            background: var(--surface);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .img-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            filter: brightness(0.6);
+            transition: 0.4s;
+        }
+
+        .img-card .card-content {
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            background: linear-gradient(0deg, var(--surface) 50%, transparent 100%);
+            margin-top: -50px;
+        }
+
+        .img-card h3 { margin: 0; font-size: 1.4rem; color: #fff; }
+        .img-card p { font-size: 0.9rem; color: var(--text-muted); margin: 5px 0 0 0; }
+
+        .img-card:hover { transform: translateY(-8px); border-color: var(--primary); box-shadow: 0 10px 25px rgba(59, 130, 246, 0.2);}
+        .img-card:hover img { filter: brightness(0.9); transform: scale(1.05); }
+        .img-card.active { border: 2px solid var(--primary); box-shadow: 0 0 20px rgba(59, 130, 246, 0.4); }
+        .img-card.active img { filter: brightness(0.4); }
+
+        /* Status Levels */
+        .status-card {
+            background: var(--surface);
+            padding: 25px 20px;
+            border-radius: 16px;
+            text-align: center;
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .status-card:hover { transform: translateY(-5px); }
+        .status-card.active { background: rgba(255,255,255,0.05); }
+
+        .status-danger { border-bottom: 4px solid var(--danger); }
+        .status-warning { border-bottom: 4px solid var(--warning); }
+        .status-success { border-bottom: 4px solid var(--success); }
+
+        /* Loader */
+        .loader-container { text-align: center; padding: 60px; display: none; }
+        .loader {
+            border: 4px solid rgba(255,255,255,0.05);
+            border-left-color: var(--primary);
+            border-radius: 50%;
+            width: 60px; height: 60px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Result Dashboard */
+        #resultDashboard { display: none; }
+        .dashboard-header {
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .dashboard-header::before {
+            content: ''; position: absolute; top:0; left:0; width:100%; height:100%;
+            background: url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1000&q=80') center/cover;
+            opacity: 0.1; z-index: 0;
+        }
+
+        .dashboard-header h2, .dashboard-header p { position: relative; z-index: 1; }
+        .dashboard-header h2 { margin: 0 0 10px 0; font-size: 1.8rem;}
+        .dashboard-header p { margin: 0; line-height: 1.6; font-size: 1.1rem; color: #fff;}
+
+        .lesson-item {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .lesson-info h4 { margin: 0 0 8px 0; font-size: 1.3rem; color: #fff;}
+        .lesson-info p { margin: 0; color: var(--text-muted); font-size: 0.95rem; line-height: 1.5;}
+        
+        .btn-yt {
+            background: linear-gradient(45deg, #ef4444, #b91c1c);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            display: flex; align-items: center; gap: 8px;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+        }
+        .btn-yt:hover { transform: scale(1.05); }
+
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            margin-top: auto;
+            background: rgba(0,0,0,0.2);
+        }
+        .dev-name { color: var(--primary); font-size: 1.3rem; font-weight: bold; letter-spacing: 1px; }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Smart Tech Analyzer</h1>
+        <p>AI තාක්ෂණය මගින් ඔබේ මට්ටම විශ්ලේෂණය කර, විභාගය ගොඩදාගන්න ගැලපෙනම අධ්‍යයන සැලසුම මෙතනින් ලබාගන්න.</p>
+    </header>
+
+    <div class="container">
+        <div class="step-container" id="step1">
+            <div class="step-title"><span class="badge">1</span> විෂය තෝරන්න (Select Subject)</div>
+            <div class="grid-3">
+                <div class="img-card" onclick="setSubject('ICT', this)">
+                    <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=500&q=80" alt="ICT">
+                    <div class="card-content">
+                        <h3>ICT</h3>
+                        <p>Information Technology</p>
+                    </div>
+                </div>
+                <div class="img-card" onclick="setSubject('SFT', this)">
+                    <img src="https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=500&q=80" alt="SFT">
+                    <div class="card-content">
+                        <h3>SFT</h3>
+                        <p>Science for Technology</p>
+                    </div>
+                </div>
+                <div class="img-card" onclick="setSubject('ET', this)">
+                    <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=500&q=80" alt="ET">
+                    <div class="card-content">
+                        <h3>ET</h3>
+                        <p>Engineering Technology</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="step-container hidden" id="step2">
+            <div class="step-title"><span class="badge">2</span> ඔබේ දැනට මට්ටම කුමක්ද? (Current Status)</div>
+            <div class="grid-3">
+                <div class="status-card status-danger" onclick="analyzeStudent('WEAK', this)">
+                    <img src="https://cdn-icons-png.flaticon.com/512/4206/4206067.png" style="width:50px; margin-bottom:10px; filter: brightness(0.8) invert(1);" alt="Weak">
+                    <h3 style="margin:0 0 5px 0; color:#fff;">තාම මුකුත් බෑ</h3>
+                    <p style="margin:0; color:var(--text-muted); font-size:0.9rem;">S එකක් හරි ගොඩදාගන්න ඕන</p>
+                </div>
+                <div class="status-card status-warning" onclick="analyzeStudent('AVERAGE', this)">
+                    <img src="https://cdn-icons-png.flaticon.com/512/4206/4206048.png" style="width:50px; margin-bottom:10px; filter: brightness(0.8) invert(1);" alt="Average">
+                    <h3 style="margin:0 0 5px 0; color:#fff;">සාමාන්‍යයි</h3>
+                    <p style="margin:0; color:var(--text-muted); font-size:0.9rem;">C හෝ B එකකට යන්න ඕන</p>
+                </div>
+                <div class="status-card status-success" onclick="analyzeStudent('STRONG', this)">
+                    <img src="https://cdn-icons-png.flaticon.com/512/4206/4206037.png" style="width:50px; margin-bottom:10px; filter: brightness(0.8) invert(1);" alt="Strong">
+                    <h3 style="margin:0 0 5px 0; color:#fff;">හොඳටම පුළුවන්</h3>
+                    <p style="margin:0; color:var(--text-muted); font-size:0.9rem;">A එකක්ම ගහන්න ඕන</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="loader-container" id="loader">
+            <div class="loader"></div>
+            <h3 style="color:#fff;">ඔබේ දත්ත විශ්ලේෂණය කරමින් පවතී...</h3>
+            <p style="color:var(--text-muted);">ගැලපෙනම සැලසුම සකස් කරමින් පවතී (AI Analyzing)</p>
+        </div>
+
+        <div id="resultDashboard" class="step-container">
+            <div class="dashboard-header" id="dashHeader">
+                </div>
+            
+            <h3 style="border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px; margin-bottom:20px; color:#fff;">ඔබ අනිවාර්යයෙන්ම කළ යුතු පාඩම්:</h3>
+            <div id="lessonList">
+                </div>
+
+            <button onclick="location.reload()" style="margin-top:30px; background:var(--primary); color:white; border:none; padding:15px 20px; border-radius:10px; cursor:pointer; width:100%; font-size:1.1rem; font-weight:bold; box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);">🔄 නැවත විශ්ලේෂණය කරන්න</button>
+        </div>
+    </div>
+
+    <footer>
+        <div class="dev-name">Uva Wellassa BICT - Pramod Maduthisara</div>
+        <p style="color:var(--text-muted); font-size:0.9rem; margin-top:8px;">© 2024 Tech Analytical Education Platform.</p>
+    </footer>
+
+    <script>
+        // JS logic remains exactly the same as the analytical logic we built
+        let subject = '';
+        let level = '';
+
+        const database = {
+            'ICT': {
+                'WEAK': {
+                    title: "ICT S සාමාර්ථයක් සඳහා විශේෂ සැලසුම (Rescue Plan)",
+                    strategy: "බය වෙන්න එපා. සම්පූර්ණ සිලබස් එකම පාඩම් කරන්න යන්න එපා. 2020-2024 පේපර්ස් වල තියෙන මේ පාඩම් 3 විතරක් අකුරක් නෑර කටපාඩම් කරන්න. මේකෙන් ඔයාට ලේසියෙන්ම S එකක් දාගන්න පුළුවන්.",
+                    color: "#ef4444",
+                    lessons: [
+                        { name: "වෙබ් අඩවි නිර්මාණය (HTML)", details: "අනිවාර්ය රචනා ප්‍රශ්නයක් එනවා. (2023 - 3 වැනි ප්‍රශ්නය)", yt: "https://www.youtube.com/results?search_query=al+ict+html+sinhala" },
+                        { name: "දත්ත සමුදාය (DBMS)", details: "ER Diagrams සහ SQL මගින් පහසුවෙන් ලකුණු ගත හැක.", yt: "https://www.youtube.com/results?search_query=al+ict+dbms+sinhala" },
+                        { name: "පද්ධති විශ්ලේෂණය (SAD)", details: "තියරි කොටස් පමණක් බලාගන්න. ගණනය කිරීම් නැත.", yt: "https://www.youtube.com/results?search_query=al+ict+sad+sinhala" }
+                    ]
+                },
+                'AVERAGE': {
+                    title: "ICT C/B සාමාර්ථයක් සඳහා සැලසුම (Growth Plan)",
+                    strategy: "ඔයාට හොඳ මට්ටමක් තියෙනවා. S/C සැලසුමේ තියෙන පාඩම් වලට අමතරව මේ පාඩම් දෙකත් අනිවාර්යයෙන් කරන්න. B එකක් දක්වා යන්න පුළුවන්.",
+                    color: "#f59e0b",
+                    lessons: [
+                        { name: "තාර්කික ද්වාර (Logic Gates)", details: "සත්‍යතා වගු සහ කානෝ සිතියම් (2024 - 5 වැනි ප්‍රශ්නය)", yt: "https://www.youtube.com/results?search_query=al+ict+logic+gates+sinhala" },
+                        { name: "පද්ධති ජාලකරණය (Networking)", details: "IP ලිපින සහ Topology (2024 - 6 වැනි ප්‍රශ්නය)", yt: "https://www.youtube.com/results?search_query=al+ict+networking+sinhala" },
+                        { name: "DBMS & HTML", details: "කලින් මට්ටමේ මූලික පාඩම් දෙක අනිවාර්යයි.", yt: "https://www.youtube.com/results?search_query=al+ict+dbms+sinhala" }
+                    ]
+                },
+                'STRONG': {
+                    title: "ICT A සාමාර්ථයක් සඳහා ප්‍රධාන සැලසුම (Pro Plan)",
+                    strategy: "නියමයි! A එකක් ගන්න නම් ඔයා Programming (Python) සහ අමාරුම කොටස් අනිවාර්යයෙන් cover කරන්න ඕන.",
+                    color: "#10b981",
+                    lessons: [
+                        { name: "ක්‍රමලේඛනය (Python)", details: "අරාවන් (Arrays) සහ ලූප (2024 - 7 වැනි ප්‍රශ්නය)", yt: "https://www.youtube.com/results?search_query=al+ict+python+sinhala" },
+                        { name: "මෙහෙයුම් පද්ධති (OS)", details: "පිටු වගු (Page Tables) සහ මතක කළමනාකරණය (2024 පේපර්)", yt: "https://www.youtube.com/results?search_query=al+ict+os+sinhala" },
+                        { name: "සියලුම ප්‍රධාන පාඩම්", details: "Logic gates, Networking, DBMS ඇතුළු සියල්ල.", yt: "https://www.youtube.com/results?search_query=al+ict+full+paper+sinhala" }
+                    ]
+                }
+            },
+            'SFT': {
+                'WEAK': { title: "SFT S සාමාර්ථයක් සඳහා විශේෂ සැලසුම", strategy: "SFT අමාරුයි වගේ දැනෙනවා නම්, ගණනය කිරීම් අඩු මේ පාඩම් ටික විතරක් ඉලක්ක කරගන්න.", color: "#ef4444", lessons: [ { name: "ක්ෂුද්‍ර ජීව විද්‍යාව", details: "සිද්ධාන්ත පමණක් මතක තබා ගන්න.", yt: "https://www.youtube.com/results?search_query=al+sft+microbiology+sinhala" }, { name: "තාපය හා ප්‍රසාරණය", details: "දුම්රිය පීලි ප්‍රසාරණය වැනි සරල ගැටළු.", yt: "https://www.youtube.com/results?search_query=al+sft+heat+sinhala" } ] },
+                'AVERAGE': { title: "SFT C/B සාමාර්ථයක් සඳහා සැලසුම", strategy: "ඔබේ ඉලක්කය B නම්, විද්‍යුතය සහ මූලික භෞතික විද්‍යාව ගොඩදාගත යුතුමයි.", color: "#f59e0b", lessons: [ { name: "විද්‍යුතය හා චුම්බකත්වය", details: "අධි වෝල්ටීයතා සම්ප්‍රේෂණය", yt: "https://www.youtube.com/results?search_query=al+sft+electricity+sinhala" }, { name: "මිනුම් උපකරණ", details: "මයික්‍රොමීටරය, වර්නියරය නිවැරදිව භාවිතය.", yt: "https://www.youtube.com/results?search_query=al+sft+measurements+sinhala" } ] },
+                'STRONG': { title: "SFT A සාමාර්ථයක් සඳහා සැලසුම", strategy: "රසායන විද්‍යාව සහ යාන්ත්‍ර විද්‍යාවේ සංකීර්ණ ගැටළු තනිවම විසඳන්න පුහුණු වන්න.", color: "#10b981", lessons: [ { name: "යාන්ත්‍ර විද්‍යාව (Mechanics)", details: "චලිත සමීකරණ හා බල සමතුලිතතාවය", yt: "https://www.youtube.com/results?search_query=al+sft+mechanics+sinhala" }, { name: "කාබනික රසායනය", details: "සම්පූර්ණ ප්‍රශ්නයක් අනිවාර්යයෙන් ලැබේ.", yt: "https://www.youtube.com/results?search_query=al+sft+chemistry+sinhala" } ] }
+            },
+            'ET': {
+                'WEAK': { title: "ET S සාමාර්ථයක් සඳහා විශේෂ සැලසුම", strategy: "ඉංජිනේරු තාක්ෂණය අමාරු අයට Civil සහ Safety කොටස් වලින් ගේම ගහන්න පුළුවන්.", color: "#ef4444", lessons: [ { name: "සිවිල් - ඇස්තමේන්තු කිරීම", details: "SLS 573 අනුව ගඩොල්/කොන්ක්‍රීට් ඇස්තමේන්තු", yt: "https://www.youtube.com/results?search_query=al+et+estimating+sinhala" }, { name: "වැඩපොළ ආරක්ෂාව", details: "කෙටි ප්‍රශ්න සහ රචනා ප්‍රශ්න සඳහා අනිවාර්යයි.", yt: "https://www.youtube.com/results?search_query=al+et+safety+sinhala" } ] },
+                'AVERAGE': { title: "ET C/B සාමාර්ථයක් සඳහා සැලසුම", strategy: "මෝටර් රථ යාන්ත්‍රණය සහ නිෂ්පාදන තාක්ෂණය ඔබ අනිවාර්යයෙන් බලාගත යුතුය.", color: "#f59e0b", lessons: [ { name: "නිෂ්පාදන තාක්ෂණය (Manufacturing)", details: "ගුණාත්මකභාවය පාලනය", yt: "https://www.youtube.com/results?search_query=al+et+manufacturing+sinhala" }, { name: "මෝටර් කාර්මික තාක්ෂණය", details: "රෝධක පද්ධති (Brakes)", yt: "https://www.youtube.com/results?search_query=al+et+automobile+sinhala" } ] },
+                'STRONG': { title: "ET A සාමාර්ථයක් සඳහා සැලසුම", strategy: "විදුලි ඉංජිනේරු සහ ලෝහ පෑස්සුම් (Welding) ගැඹුරින් අධ්‍යයනය කරන්න.", color: "#10b981", lessons: [ { name: "ලෝහ පෑස්සුම් (Welding)", details: "TIG සහ MIG පෑස්සුම් ක්‍රම", yt: "https://www.youtube.com/results?search_query=al+et+welding+sinhala" }, { name: "විද්‍යුත් හා ඉලෙක්ට්‍රොනික", details: "මෝටර, ට්‍රාන්ස්ෆෝමර් සහ පරිපථ", yt: "https://www.youtube.com/results?search_query=al+et+electrical+sinhala" } ] }
+            }
+        };
+
+        function setSubject(subj, el) {
+            subject = subj;
+            document.querySelectorAll('#step1 .img-card').forEach(btn => btn.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('step2').classList.remove('hidden');
+            window.scrollTo({ top: document.getElementById('step2').offsetTop, behavior: 'smooth' });
+        }
+
+        function analyzeStudent(lvl, el) {
+            level = lvl;
+            document.querySelectorAll('#step2 .status-card').forEach(btn => btn.classList.remove('active'));
+            el.classList.add('active');
+            
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('loader').style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            setTimeout(() => {
+                document.getElementById('loader').style.display = 'none';
+                showResults();
+            }, 1800);
+        }
+
+        function showResults() {
+            const data = database[subject][level];
+            const dash = document.getElementById('resultDashboard');
+            const header = document.getElementById('dashHeader');
+            const list = document.getElementById('lessonList');
+
+            header.style.borderLeft = `6px solid ${data.color}`;
+            header.style.background = `linear-gradient(90deg, rgba(24,24,27,1) 0%, ${data.color}20 100%)`;
+            header.innerHTML = `
+                <h2 style="color:${data.color}">${data.title}</h2>
+                <p>${data.strategy}</p>
+            `;
+
+            list.innerHTML = '';
+            data.lessons.forEach((l, index) => {
+                list.innerHTML += `
+                    <div class="lesson-item">
+                        <div class="lesson-info">
+                            <h4>${index + 1}. ${l.name}</h4>
+                            <p>${l.details}</p>
+                        </div>
+                        <a href="${l.yt}" target="_blank" class="btn-yt">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg> 
+                            වීඩියෝව බලන්න
+                        </a>
+                    </div>
+                `;
+            });
+
+            dash.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
